@@ -198,6 +198,14 @@ dialog h2 { font-family: var(--display); font-weight: 400; font-size: 26px; marg
 body.no-select { user-select: none; -webkit-user-select: none; }
 .order-hint { color: var(--muted); font-size: 15px; margin: 10px 0 0; }
 
+/* "Did you buy this?" check */
+.cf-gift { font-weight: 700; font-size: 18px; margin: -6px 0 6px; overflow-wrap: anywhere; }
+.cf-note { color: var(--muted); margin: 0 0 16px; }
+.cf-skip { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 15px; color: var(--muted); margin: 0 0 16px; cursor: pointer; }
+.cf-skip input { width: 22px; height: 22px; margin: 0; accent-color: var(--ink); flex: none; }
+.cf-actions { display: flex; flex-direction: column-reverse; gap: 10px; }
+.cf-actions button { width: 100%; padding: 14px 20px; font-size: 17px; }
+
 /* Help */
 .help-btn { border: 1.5px solid var(--line); background: var(--card); border-radius: 999px; padding: 9px 15px; font-weight: 700; font-size: 15px; }
 .help-btn:hover { border-color: var(--ink); }
@@ -273,6 +281,19 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
     <h2 id="help-title"></h2>
     <ol class="steps" id="help-steps"></ol>
     <button type="button" class="primary" data-act="help-close" id="help-ok"></button>
+  </div>
+</dialog>
+
+<dialog id="confirm">
+  <div class="help-body">
+    <h2 id="cf-title"></h2>
+    <p class="cf-gift" id="cf-gift"></p>
+    <p class="cf-note" id="cf-note"></p>
+    <label class="cf-skip" for="cf-skip"><input type="checkbox" id="cf-skip"><span id="cf-skip-l"></span></label>
+    <div class="cf-actions">
+      <button type="button" class="ghost" data-act="cf-no" id="cf-no"></button>
+      <button type="button" class="primary" data-act="cf-yes" id="cf-yes"></button>
+    </div>
   </div>
 </dialog>
 
@@ -356,7 +377,8 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
       fNote: "Note (optional)", cancel: "Cancel", save: "Save idea",
       fPrice: "Price or price range (optional)", hPrice: "An estimate is fine. For a range, write it like 15-25.", errPrice: "Write the price as a number, like 25 or 15-25.",
       top: "Top wish", topAdd: "☆ Make top wish", topRemove: "Remove from top wishes", topMax: "You can pick up to 5 top wishes. Remove one first.", topCount: function (n) { return "Top wishes: " + n + " of 5"; }, tTop: "Added to your top wishes. The family sees it first.", tTopOff: "Removed from your top wishes.",
-      about: "About", sortBy: "Sort", sAdded: "Their order", sMine: "My order", orderHint: "To put your list in order, drag the ≡ handle or tap the arrows.", orderOff: "To rearrange your list, set Sort to \"My order.\"", grip: "Drag to move", up: "Move up", down: "Move down", tMoved: "Order saved.", sAz: "A to Z", sLow: "Price: low to high", sHigh: "Price: high to low",
+      about: "About", sortBy: "Sort", sAdded: "Their order", sMine: "My order", orderHint: "To put your list in order, drag the ≡ handle or tap the arrows.", orderOff: "To rearrange your list, set Sort to \"My order.\"", grip: "Drag to move", up: "Move up", down: "Move down", tMoved: "Order saved.",
+      cfTitle: "Did you buy this?", cfNote: function (n) { return "Everyone else will see it's taken. " + n + " won't see it."; }, cfSkip: "Don't ask me again on this phone", cfNo: "Not yet", cfYes: "Yes, I bought it", sAz: "A to Z", sLow: "Price: low to high", sHigh: "Price: high to low",
       secretNote: function (n) { return n + " won't see this idea. Everyone else will."; },
       errTitle: "Write what the gift is.", errUrl: "That link doesn't look right. It should start with https://",
       tBought: function (n) { return "Marked as bought. " + n + " won't see this."; },
@@ -401,7 +423,8 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
       fNote: "Nota (opcional)", cancel: "Cancelar", save: "Guardar idea",
       fPrice: "Precio o rango de precio (opcional)", hPrice: "Un aproximado está bien. Para un rango, escríbelo así: 15-25.", errPrice: "Escribe el precio con números, como 25 o 15-25.",
       top: "Favorito", topAdd: "☆ Marcar como favorito", topRemove: "Quitar de favoritos", topMax: "Puedes elegir hasta 5 favoritos. Quita uno primero.", topCount: function (n) { return "Favoritos: " + n + " de 5"; }, tTop: "Agregado a tus favoritos. La familia lo ve primero.", tTopOff: "Quitado de tus favoritos.",
-      about: "Aprox.", sortBy: "Ordenar", sAdded: "Su orden", sMine: "Mi orden", orderHint: "Para acomodar tu lista, arrastra el ícono ≡ o toca las flechas.", orderOff: "Para acomodar tu lista, elige \"Mi orden\" en Ordenar.", grip: "Arrastra para mover", up: "Subir", down: "Bajar", tMoved: "Orden guardado.", sAz: "De la A a la Z", sLow: "Precio: de menor a mayor", sHigh: "Precio: de mayor a menor",
+      about: "Aprox.", sortBy: "Ordenar", sAdded: "Su orden", sMine: "Mi orden", orderHint: "Para acomodar tu lista, arrastra el ícono ≡ o toca las flechas.", orderOff: "Para acomodar tu lista, elige \"Mi orden\" en Ordenar.", grip: "Arrastra para mover", up: "Subir", down: "Bajar", tMoved: "Orden guardado.",
+      cfTitle: "¿Ya lo compraste?", cfNote: function (n) { return "Los demás van a ver que ya está comprado. " + n + " no lo va a ver."; }, cfSkip: "No volver a preguntar en este teléfono", cfNo: "Todavía no", cfYes: "Sí, ya lo compré", sAz: "De la A a la Z", sLow: "Precio: de menor a mayor", sHigh: "Precio: de mayor a menor",
       secretNote: function (n) { return n + " no va a ver esta idea. Los demás sí."; },
       errTitle: "Escribe qué es el regalo.", errUrl: "Ese link no se ve bien. Debe empezar con https://",
       tBought: function (n) { return "Marcado como comprado. " + n + " no lo va a ver."; },
@@ -420,7 +443,7 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
     lang: (navigator.language || "en").toLowerCase().indexOf("es") === 0 ? "es" : "en",
     token: null, me: null, people: [], gifts: [],
     tab: "shop", filter: "all", onlyNeeded: false, sort: "added",
-    confirmDelete: null, editing: null, loading: false, busy: false, loadError: false, seenHelp: false, dragging: false
+    confirmDelete: null, editing: null, loading: false, busy: false, loadError: false, seenHelp: false, dragging: false, skipConfirm: false, confirming: null
   };
   var snapshot = "";
 
@@ -431,10 +454,11 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
       if (typeof s.token === "string" && /^[0-9a-f-]{36}$/i.test(s.token)) state.token = s.token;
       if (["added", "az", "low", "high"].indexOf(s.sort) >= 0) state.sort = s.sort;
       if (s.seenHelp) state.seenHelp = true;
+      if (s.skipConfirm) state.skipConfirm = true;
     } catch (e) { /* storage unavailable: the person signs in each visit */ }
   }
   function savePrefs() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify({ token: state.token, lang: state.lang, sort: state.sort, seenHelp: state.seenHelp })); } catch (e) { /* ignore */ }
+    try { localStorage.setItem(STORE_KEY, JSON.stringify({ token: state.token, lang: state.lang, sort: state.sort, seenHelp: state.seenHelp, skipConfirm: state.skipConfirm })); } catch (e) { /* ignore */ }
   }
 
   /* ---------- Talking to the database ---------- */
@@ -495,7 +519,7 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
       state.loading = false; state.loadError = false;
       if (res && res.error === "session") { signedOut(); render(); return; }
       absorb(res);
-      var open = $("dlg").open || state.confirmDelete || state.dragging;
+      var open = $("dlg").open || $("confirm").open || state.confirmDelete || state.dragging;
       if (!quiet || (snapshot !== before && !open)) render();
       if (!quiet) greet();
     }).catch(function () {
@@ -801,6 +825,20 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
     var g = document.querySelector('[data-grip="' + grip + '"]'); if (g) g.focus();
   });
 
+  /* ---------- "Did you buy this?" ---------- */
+  // Asked before a gift is marked as bought, so a stray tap does not mark it by mistake.
+  function askBought(g) {
+    state.confirming = g.id;
+    $("cf-title").textContent = t("cfTitle"); $("cf-gift").textContent = gt(g);
+    $("cf-note").textContent = t("cfNote")(pname(g.for)); $("cf-skip-l").textContent = t("cfSkip");
+    $("cf-no").textContent = t("cfNo"); $("cf-yes").textContent = t("cfYes"); $("cf-skip").checked = false;
+    var d = $("confirm");
+    if (typeof d.showModal === "function") d.showModal(); else d.setAttribute("open", "");
+    $("cf-yes").focus();
+  }
+  function closeConfirm() { var d = $("confirm"); if (typeof d.close === "function") d.close(); else d.removeAttribute("open"); }
+  $("confirm").addEventListener("close", function () { state.confirming = null; });
+
   /* ---------- "How it works" ---------- */
   function fillHelp() {
     $("help-title").textContent = t("help"); $("help-ok").textContent = t("gotIt");
@@ -899,13 +937,25 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
     else if (act === "undo") { var u = gift(id); if (u) setBought(u, false); }
     else if (act === "close") { closeDialog(); }
     else if (act === "help") { openHelp(); }
+    else if (act === "cf-no") { closeConfirm(); }
+    else if (act === "cf-yes") {
+      var cg = gift(state.confirming);
+      if ($("cf-skip").checked) { state.skipConfirm = true; savePrefs(); }
+      closeConfirm();
+      if (cg) setBought(cg, true);
+    }
     else if (act === "help-close") { closeHelp(); }
   });
   document.addEventListener("change", function (e) {
     var el = e.target;
     if (!el.getAttribute) return;
     var act = el.getAttribute("data-act");
-    if (act === "toggle") { var g = gift(el.getAttribute("data-id")); if (g) setBought(g, el.checked); }
+    if (act === "toggle") {
+      var g = gift(el.getAttribute("data-id"));
+      if (!g) return;
+      if (el.checked && !state.skipConfirm) { el.checked = false; askBought(g); return; }
+      setBought(g, el.checked);
+    }
     else if (act === "sort") { state.sort = el.value; savePrefs(); render(); var s = $("sort-by"); if (s) s.focus(); }
     else if (act === "needed") { state.onlyNeeded = el.checked; render(); var n = $("only-needed"); if (n) n.focus(); }
   });
