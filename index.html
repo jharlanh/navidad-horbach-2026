@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f6faf8">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
 <title>Holidays 2026 Family Gifts</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -166,6 +169,16 @@ dialog h2 { font-family: var(--display); font-weight: 400; font-size: 26px; marg
 .signin { display: block; width: 100%; padding: 15px 24px; font-size: 17px; }
 .primary:hover { background: var(--cranberry-deep); }
 
+/* The family's holiday picture */
+.brand { display: flex; align-items: center; gap: 14px; margin: 22px 0 6px; }
+.brand h1 { margin: 0; }
+.brand-pic { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; flex: none; border: 3px solid var(--card); box-shadow: 0 2px 10px rgba(29,58,50,.16); }
+.hero { display: block; width: min(250px, 72%); aspect-ratio: 1; height: auto; margin: 0 auto 22px; border-radius: 30px; border: 6px solid var(--card); box-shadow: 0 10px 28px rgba(29,58,50,.16), 0 0 0 1px var(--line); }
+@media (prefers-reduced-motion: no-preference) {
+  .hero { animation: settle .7s ease-out both; }
+}
+@keyframes settle { from { opacity: .0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+
 /* Help */
 .help-btn { border: 1.5px solid var(--line); background: var(--card); border-radius: 999px; padding: 9px 15px; font-weight: 700; font-size: 15px; }
 .help-btn:hover { border-color: var(--ink); }
@@ -221,7 +234,10 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
     <div id="me-slot"></div>
   </div>
   <header>
-    <h1 id="title"></h1>
+    <div class="brand">
+      <img class="brand-pic hidden" id="brand-pic" src="assets/pets-small.jpg" width="58" height="58" alt="">
+      <h1 id="title"></h1>
+    </div>
     <p class="lede" id="lede"></p>
   </header>
   <main id="app"></main>
@@ -323,7 +339,7 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
       errTitle: "Write what the gift is.", errUrl: "That link doesn't look right. It should start with https://",
       tBought: function (n) { return "Marked as bought. " + n + " won't see this."; },
       tUndo: "Unchecked. It's available again.", tAdded: "Idea added.", tSaved: "Changes saved.", tDeleted: "Idea deleted.",
-      help: "How it works", gotIt: "Got it", cap: "Bought",
+      help: "How it works", gotIt: "Got it", cap: "Bought", heroAlt: "A dog in a Santa hat and a cat in reindeer antlers with a Happy Holidays sign",
       steps: [
         ["See what everyone wants", "Tap a name to see that person's list."],
         ["Bought something? Tap the square next to it.", "Everyone else will know it's taken. The person it's for will not see it."],
@@ -368,7 +384,7 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
       errTitle: "Escribe qué es el regalo.", errUrl: "Ese enlace no se ve bien. Debe empezar con https://",
       tBought: function (n) { return "Marcado como comprado. " + n + " no lo verá."; },
       tUndo: "Desmarcado. Está disponible otra vez.", tAdded: "Idea agregada.", tSaved: "Cambios guardados.", tDeleted: "Idea borrada.",
-      help: "¿Cómo funciona?", gotIt: "Entendido", cap: "Comprado",
+      help: "¿Cómo funciona?", gotIt: "Entendido", cap: "Comprado", heroAlt: "Un perro con gorro de Santa y un gato con cuernos de reno junto a un letrero de felices fiestas",
       steps: [
         ["Mira lo que quiere cada quien", "Toca un nombre para ver la lista de esa persona."],
         ["¿Ya compraste algo? Toca el cuadrito de al lado.", "Los demás sabrán que ya está comprado. La persona que lo va a recibir no lo verá."],
@@ -531,6 +547,7 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
     $("fab-wrap").classList.toggle("hidden", !signedIn);
     $("fab").textContent = t("add");
     if (!signedIn) $("help-slot").innerHTML = "";
+    $("brand-pic").classList.toggle("hidden", !signedIn);
     if (!configured()) { $("me-slot").innerHTML = ""; $("app").innerHTML = '<p class="callout">' + esc(t("notSetUp")) + "</p>"; return; }
     if (state.loading) { $("me-slot").innerHTML = ""; $("app").innerHTML = '<p class="callout">' + esc(t("loading")) + "</p>"; return; }
     if (state.loadError) { $("me-slot").innerHTML = ""; $("app").innerHTML = '<p class="callout">' + esc(t("errNet")) + '</p><button type="button" class="primary signin" data-act="retry">↻</button>'; return; }
@@ -543,7 +560,7 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
   }
 
   function welcomeHtml() {
-    return '<section class="welcome"><h2>' + esc(t("welcome")) + "</h2><p>" + esc(t("welcomeSub")) + "</p>" +
+    return '<section class="welcome"><img class="hero" src="assets/holiday-pets.jpg" width="560" height="560" alt="' + esc(t("heroAlt")) + '"><h2>' + esc(t("welcome")) + "</h2><p>" + esc(t("welcomeSub")) + "</p>" +
       '<div class="field"><label for="code">' + esc(t("code")) + '</label><input id="code" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></div>' +
       '<button type="button" class="primary signin" data-act="signin">' + esc(t("open")) + "</button>" +
       '<p class="error" id="code-error" role="alert"></p></section>';
