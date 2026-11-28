@@ -166,6 +166,25 @@ dialog h2 { font-family: var(--display); font-weight: 400; font-size: 26px; marg
 .signin { display: block; width: 100%; padding: 15px 24px; font-size: 17px; }
 .primary:hover { background: var(--cranberry-deep); }
 
+/* Help */
+.help-btn { border: 1.5px solid var(--line); background: var(--card); border-radius: 999px; padding: 9px 15px; font-weight: 700; font-size: 15px; }
+.help-btn:hover { border-color: var(--ink); }
+.help-body { padding: 24px 22px 20px; }
+.help-body h2 { margin-bottom: 18px; }
+.steps { list-style: none; margin: 0 0 22px; padding: 0; display: grid; gap: 18px; }
+.steps li { display: grid; grid-template-columns: 46px 1fr; gap: 14px; align-items: start; }
+.steps .num { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-family: var(--display); font-size: 23px; }
+.steps li:nth-child(1) .num { background: var(--sky); }
+.steps li:nth-child(2) .num { background: var(--mint); }
+.steps li:nth-child(3) .num { background: var(--butter); }
+.steps strong { display: block; font-size: 18px; line-height: 1.3; }
+.steps .d { display: block; color: var(--muted); margin-top: 3px; }
+.help-body .primary { width: 100%; padding: 15px 24px; font-size: 17px; }
+/* The word under each checkbox */
+.check { width: 62px; height: auto; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.check .box { position: relative; inset: auto; width: 40px; height: 40px; }
+.check .cap { font-size: 11px; font-weight: 700; color: var(--muted); line-height: 1; letter-spacing: .02em; }
+
 /* Toast and footer */
 .toast { position: fixed; left: 50%; bottom: 92px; transform: translate(-50%, 20px); background: var(--ink); color: #fff; padding: 11px 18px; border-radius: 999px; font-weight: 600; font-size: 15px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; max-width: calc(100vw - 36px); text-align: center; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
@@ -198,6 +217,7 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
       <button type="button" id="lang-es" data-act="lang" data-lang="es">ES</button>
       <button type="button" id="lang-en" data-act="lang" data-lang="en">EN</button>
     </div>
+    <span id="help-slot"></span>
     <div id="me-slot"></div>
   </div>
   <header>
@@ -209,6 +229,14 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
 
 <div class="fab-wrap hidden" id="fab-wrap"><button type="button" class="fab" id="fab" data-act="add"></button></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="help">
+  <div class="help-body">
+    <h2 id="help-title"></h2>
+    <ol class="steps" id="help-steps"></ol>
+    <button type="button" class="primary" data-act="help-close" id="help-ok"></button>
+  </div>
+</dialog>
 
 <dialog id="dlg">
   <form id="gift-form" novalidate>
@@ -294,7 +322,13 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
       secretNote: function (n) { return n + " won't see this idea. Everyone else will."; },
       errTitle: "Write what the gift is.", errUrl: "That link doesn't look right. It should start with https://",
       tBought: function (n) { return "Marked as bought. " + n + " won't see this."; },
-      tUndo: "Unchecked. It's available again.", tAdded: "Idea added.", tSaved: "Changes saved.", tDeleted: "Idea deleted."
+      tUndo: "Unchecked. It's available again.", tAdded: "Idea added.", tSaved: "Changes saved.", tDeleted: "Idea deleted.",
+      help: "How it works", gotIt: "Got it", cap: "Bought",
+      steps: [
+        ["See what everyone wants", "Tap a name to see that person's list."],
+        ["Bought something? Tap the square next to it.", "Everyone else will know it's taken. The person it's for will not see it."],
+        ["Add your own wishes", "Tap \"My wish list,\" then \"Add to my wish list.\""]
+      ]
     },
     es: {
       title: "Navidad <em>2026</em>",
@@ -333,7 +367,13 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
       secretNote: function (n) { return n + " no verá esta idea. Los demás sí."; },
       errTitle: "Escribe qué es el regalo.", errUrl: "Ese enlace no se ve bien. Debe empezar con https://",
       tBought: function (n) { return "Marcado como comprado. " + n + " no lo verá."; },
-      tUndo: "Desmarcado. Está disponible otra vez.", tAdded: "Idea agregada.", tSaved: "Cambios guardados.", tDeleted: "Idea borrada."
+      tUndo: "Desmarcado. Está disponible otra vez.", tAdded: "Idea agregada.", tSaved: "Cambios guardados.", tDeleted: "Idea borrada.",
+      help: "¿Cómo funciona?", gotIt: "Entendido", cap: "Comprado",
+      steps: [
+        ["Mira lo que quiere cada quien", "Toca un nombre para ver la lista de esa persona."],
+        ["¿Ya compraste algo? Toca el cuadrito de al lado.", "Los demás sabrán que ya está comprado. La persona que lo va a recibir no lo verá."],
+        ["Agrega tus propios deseos", "Toca \"Mi lista de deseos\" y luego \"Agregar a mi lista\"."]
+      ]
     }
   };
 
@@ -342,7 +382,7 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
     lang: (navigator.language || "en").toLowerCase().indexOf("es") === 0 ? "es" : "en",
     token: null, me: null, people: [], gifts: [],
     tab: "shop", filter: "all", onlyNeeded: false, sort: "added",
-    confirmDelete: null, editing: null, loading: false, busy: false, loadError: false
+    confirmDelete: null, editing: null, loading: false, busy: false, loadError: false, seenHelp: false
   };
   var snapshot = "";
 
@@ -352,10 +392,11 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
       if (s.lang === "en" || s.lang === "es") state.lang = s.lang;
       if (typeof s.token === "string" && /^[0-9a-f-]{36}$/i.test(s.token)) state.token = s.token;
       if (["added", "az", "low", "high"].indexOf(s.sort) >= 0) state.sort = s.sort;
+      if (s.seenHelp) state.seenHelp = true;
     } catch (e) { /* storage unavailable: the person signs in each visit */ }
   }
   function savePrefs() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify({ token: state.token, lang: state.lang, sort: state.sort })); } catch (e) { /* ignore */ }
+    try { localStorage.setItem(STORE_KEY, JSON.stringify({ token: state.token, lang: state.lang, sort: state.sort, seenHelp: state.seenHelp })); } catch (e) { /* ignore */ }
   }
 
   /* ---------- Talking to the database ---------- */
@@ -418,6 +459,7 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
       absorb(res);
       var open = $("dlg").open || state.confirmDelete;
       if (!quiet || (snapshot !== before && !open)) render();
+      if (!quiet) greet();
     }).catch(function () {
       if (state.loading) { state.loading = false; state.loadError = true; render(); }
     });
@@ -488,11 +530,14 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
     $("lede").textContent = signedIn ? t("ledeIn") : t("ledeOut");
     $("fab-wrap").classList.toggle("hidden", !signedIn);
     $("fab").textContent = t("add");
+    if (!signedIn) $("help-slot").innerHTML = "";
     if (!configured()) { $("me-slot").innerHTML = ""; $("app").innerHTML = '<p class="callout">' + esc(t("notSetUp")) + "</p>"; return; }
     if (state.loading) { $("me-slot").innerHTML = ""; $("app").innerHTML = '<p class="callout">' + esc(t("loading")) + "</p>"; return; }
     if (state.loadError) { $("me-slot").innerHTML = ""; $("app").innerHTML = '<p class="callout">' + esc(t("errNet")) + '</p><button type="button" class="primary signin" data-act="retry">↻</button>'; return; }
     if (!signedIn) { $("me-slot").innerHTML = ""; $("app").innerHTML = welcomeHtml(); return; }
     var me = person(state.me);
+    $("help-slot").innerHTML = '<button type="button" class="help-btn" data-act="help">' + esc(t("help")) + "</button>";
+    if ($("help").open) fillHelp();
     $("me-slot").innerHTML = '<span class="me">' + dot(me) + "<span><small>" + esc(t("youAre")) + "</small> " + esc(nameOf(me)) + '</span><button type="button" class="text-btn" data-act="switch">' + esc(t("switchUser")) + "</button></span>";
     $("app").innerHTML = tabsHtml() + (state.tab === "shop" ? shopHtml() : mineHtml());
   }
@@ -512,7 +557,7 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
       state.busy = false;
       if (res && res.token) {
         state.token = res.token; state.filter = "all"; state.tab = "shop";
-        absorb(res); savePrefs(); render(); window.scrollTo(0, 0);
+        absorb(res); savePrefs(); render(); window.scrollTo(0, 0); greet();
       } else {
         var el = $("code-error"); if (el) el.textContent = t(res && res.error === "locked" ? "codeLocked" : "codeWrong");
         var c = $("code"); if (c) c.focus();
@@ -579,7 +624,7 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
     var mineBuy = g.bought && g.boughtByMe;
     var locked = g.bought && !mineBuy;
     var h = '<li class="gift' + (g.bought ? " is-bought" : "") + '">';
-    h += '<label class="check" for="chk-' + esc(g.id) + '"><input type="checkbox" id="chk-' + esc(g.id) + '" data-act="toggle" data-id="' + esc(g.id) + '" aria-label="' + esc(t("markLabel")(title)) + '"' + (g.bought ? " checked" : "") + (locked ? " disabled" : "") + '><span class="box">' + CHECK + "</span></label>";
+    h += '<label class="check" for="chk-' + esc(g.id) + '"><input type="checkbox" id="chk-' + esc(g.id) + '" data-act="toggle" data-id="' + esc(g.id) + '" aria-label="' + esc(t("markLabel")(title)) + '"' + (g.bought ? " checked" : "") + (locked ? " disabled" : "") + '><span class="box">' + CHECK + '</span><span class="cap">' + esc(t("cap")) + "</span></label>";
     h += '<div class="body"><p class="title">' + esc(title) + "</p>";
     if (note) h += '<p class="note">' + esc(note) + "</p>";
     h += '<div class="meta">';
@@ -608,6 +653,25 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
     h += "</ul></section>";
     return h;
   }
+
+  /* ---------- "How it works" ---------- */
+  function fillHelp() {
+    $("help-title").textContent = t("help"); $("help-ok").textContent = t("gotIt");
+    $("help-steps").innerHTML = t("steps").map(function (st, i) {
+      return '<li><span class="num">' + (i + 1) + "</span><span><strong>" + esc(st[0]) + '</strong><span class="d">' + esc(st[1]) + "</span></span></li>";
+    }).join("");
+  }
+  function openHelp() {
+    var d = $("help"); fillHelp();
+    if (d.open) return;
+    if (typeof d.showModal === "function") d.showModal(); else d.setAttribute("open", "");
+    $("help-ok").focus();
+  }
+  function closeHelp() { var d = $("help"); if (typeof d.close === "function") d.close(); else d.removeAttribute("open"); helpSeen(); }
+  function helpSeen() { if (!state.seenHelp) { state.seenHelp = true; savePrefs(); } }
+  $("help").addEventListener("close", helpSeen);
+  // First visit on this phone: show the three steps once, right after the lists appear.
+  function greet() { if (!state.seenHelp && state.token && state.me) openHelp(); }
 
   /* ---------- Add and edit dialog ---------- */
   function openDialog(g, presetFor) {
@@ -686,6 +750,8 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
     else if (act === "top") { var w = gift(id); if (w) change("set_top", { p_id: id, p_top: !w.top }, w.top ? t("tTopOff") : t("tTop")); }
     else if (act === "undo") { var u = gift(id); if (u) setBought(u, false); }
     else if (act === "close") { closeDialog(); }
+    else if (act === "help") { openHelp(); }
+    else if (act === "help-close") { closeHelp(); }
   });
   document.addEventListener("change", function (e) {
     var el = e.target;
