@@ -138,6 +138,8 @@ h1 em { font-style: normal; color: var(--cranberry); }
 .pill.mine { background: var(--mint); }
 .pill.secret { background: var(--butter); }
 .pill.top { background: var(--cranberry); color: #fff; }
+.gift.is-top { background: linear-gradient(90deg, rgba(255,231,168,.55), rgba(255,231,168,0) 70%); }
+.gift .star { color: #dc9a00; font-size: 1.25em; line-height: 1; margin-right: 7px; vertical-align: -1px; }
 .pill.price { background: var(--sky); font-variant-numeric: tabular-nums; }
 .sort { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--ink); }
 .sort select { border: 1.5px solid var(--line); background: var(--card); border-radius: 999px; padding: 9px 12px; font-weight: 600; font-size: 16px; max-width: 100%; }
@@ -346,7 +348,7 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
       fTitle: "What is it?", fUrl: "Link (optional)", hUrl: "Paste the link from Amazon or any store.",
       fNote: "Note (optional)", cancel: "Cancel", save: "Save idea",
       fPrice: "Price or price range (optional)", hPrice: "An estimate is fine. For a range, write it like 15-25.", errPrice: "Write the price as a number, like 25 or 15-25.",
-      top: "★ Top wish", topAdd: "☆ Make top wish", topRemove: "Remove from top wishes", topMax: "You can pick up to 5 top wishes. Remove one first.", topCount: function (n) { return "Top wishes: " + n + " of 5"; }, tTop: "Added to your top wishes. The family sees it first.", tTopOff: "Removed from your top wishes.",
+      top: "Top wish", topAdd: "☆ Make top wish", topRemove: "Remove from top wishes", topMax: "You can pick up to 5 top wishes. Remove one first.", topCount: function (n) { return "Top wishes: " + n + " of 5"; }, tTop: "Added to your top wishes. The family sees it first.", tTopOff: "Removed from your top wishes.",
       about: "About", sortBy: "Sort", sAdded: "Their order", sMine: "My order", orderHint: "To put your list in order, drag the ≡ handle or tap the arrows.", orderOff: "To rearrange your list, set Sort to \"My order.\"", grip: "Drag to move", up: "Move up", down: "Move down", tMoved: "Order saved.", sAz: "A to Z", sLow: "Price: low to high", sHigh: "Price: high to low",
       secretNote: function (n) { return n + " won't see this idea. Everyone else will."; },
       errTitle: "Write what the gift is.", errUrl: "That link doesn't look right. It should start with https://",
@@ -391,7 +393,7 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
       fTitle: "¿Qué es?", fUrl: "Link (opcional)", hUrl: "Pega el link de Amazon o de cualquier tienda.",
       fNote: "Nota (opcional)", cancel: "Cancelar", save: "Guardar idea",
       fPrice: "Precio o rango de precio (opcional)", hPrice: "Un aproximado está bien. Para un rango, escríbelo así: 15-25.", errPrice: "Escribe el precio con números, como 25 o 15-25.",
-      top: "★ Favorito", topAdd: "☆ Marcar como favorito", topRemove: "Quitar de favoritos", topMax: "Puedes elegir hasta 5 favoritos. Quita uno primero.", topCount: function (n) { return "Favoritos: " + n + " de 5"; }, tTop: "Agregado a tus favoritos. La familia lo ve primero.", tTopOff: "Quitado de tus favoritos.",
+      top: "Favorito", topAdd: "☆ Marcar como favorito", topRemove: "Quitar de favoritos", topMax: "Puedes elegir hasta 5 favoritos. Quita uno primero.", topCount: function (n) { return "Favoritos: " + n + " de 5"; }, tTop: "Agregado a tus favoritos. La familia lo ve primero.", tTopOff: "Quitado de tus favoritos.",
       about: "Aprox.", sortBy: "Ordenar", sAdded: "Su orden", sMine: "Mi orden", orderHint: "Para acomodar tu lista, arrastra el ícono ≡ o toca las flechas.", orderOff: "Para acomodar tu lista, elige \"Mi orden\" en Ordenar.", grip: "Arrastra para mover", up: "Subir", down: "Bajar", tMoved: "Orden guardado.", sAz: "De la A a la Z", sLow: "Precio: de menor a mayor", sHigh: "Precio: de mayor a menor",
       secretNote: function (n) { return n + " no va a ver esta idea. Los demás sí."; },
       errTitle: "Escribe qué es el regalo.", errUrl: "Ese link no se ve bien. Debe empezar con https://",
@@ -536,6 +538,7 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
     var tops = out.filter(function (g) { return g.top; }), rest = out.filter(function (g) { return !g.top; });
     return tops.concat(rest);
   }
+  function star(g) { return g.top ? '<span class="star" aria-hidden="true">★</span>' : ""; }
   function topPill(g) { return g.top ? '<span class="pill top">' + esc(t("top")) + "</span>" : ""; }
   function sortHtml(left) {
     var opts = [["added", "sAdded"], ["az", "sAz"], ["low", "sLow"], ["high", "sHigh"]];
@@ -658,9 +661,9 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
     var title = gt(g), note = gn(g);
     var mineBuy = g.bought && g.boughtByMe;
     var locked = g.bought && !mineBuy;
-    var h = '<li class="gift' + (g.bought ? " is-bought" : "") + '">';
+    var h = '<li class="gift' + (g.bought ? " is-bought" : "") + (g.top ? " is-top" : "") + '">';
     h += '<label class="check" for="chk-' + esc(g.id) + '"><input type="checkbox" id="chk-' + esc(g.id) + '" data-act="toggle" data-id="' + esc(g.id) + '" aria-label="' + esc(t("markLabel")(title)) + '"' + (g.bought ? " checked" : "") + (locked ? " disabled" : "") + '><span class="box">' + CHECK + '</span><span class="cap">' + esc(t("cap")) + "</span></label>";
-    h += '<div class="body"><p class="title">' + esc(title) + "</p>";
+    h += '<div class="body"><p class="title">' + star(g) + esc(title) + "</p>";
     if (note) h += '<p class="note">' + esc(note) + "</p>";
     h += '<div class="meta">';
     if (locked) h += '<span class="pill bought">' + esc(t("bought")) + "</span>";
@@ -687,7 +690,7 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
       var lead = movable
         ? '<span class="order"><button type="button" data-act="move" data-dir="-1" data-id="' + esc(g.id) + '" aria-label="' + esc(t("up")) + '"' + (i === 0 ? " disabled" : "") + ">" + ARROW_UP + '</button><button type="button" class="grip" data-grip="' + esc(g.id) + '" aria-label="' + esc(t("grip")) + '">' + GRIP + '</button><button type="button" data-act="move" data-dir="1" data-id="' + esc(g.id) + '" aria-label="' + esc(t("down")) + '"' + (i === list.length - 1 ? " disabled" : "") + ">" + ARROW_DOWN + "</button></span>"
         : '<span class="bullet" style="background:' + colorOf(me) + '"></span>';
-      h += '<li class="gift" data-gift="' + esc(g.id) + '">' + lead + '<div class="body"><p class="title">' + esc(gt(g)) + "</p>" +
+      h += '<li class="gift' + (g.top ? " is-top" : "") + '" data-gift="' + esc(g.id) + '">' + lead + '<div class="body"><p class="title">' + star(g) + esc(gt(g)) + "</p>" +
         (note ? '<p class="note">' + esc(note) + "</p>" : "") + '<div class="meta">' + topPill(g) + priceHtml(g) + linkHtml(g) + '<button type="button" class="text-btn" data-act="top" data-id="' + esc(g.id) + '">' + esc(g.top ? t("topRemove") : t("topAdd")) + "</button>" + ownerTools(g) + "</div></div></li>";
     });
     h += "</ul></section>";
