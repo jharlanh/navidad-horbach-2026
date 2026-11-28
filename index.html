@@ -564,14 +564,15 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
   var GRIP = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 6h12M4 10h12M4 14h12"/></svg>';
   var CHECK = '<svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>';
 
-  // Sizes the credit so its longer line ends exactly where the title ends.
+  // Sizes the credit in proportion to the title above it.
   function fitCredit() {
     var c = $("credit"), title = $("title");
     if (!c || !title) return;
     c.style.fontSize = "13px";
     var w = title.getBoundingClientRect().width, longest = 0;
     [].forEach.call(c.children, function (line) { longest = Math.max(longest, line.getBoundingClientRect().width); });
-    if (w > 0 && longest > 0) c.style.fontSize = Math.max(10.5, Math.min(14, 13 * w / longest)).toFixed(2) + "px";
+    // 0.8 keeps it a fifth smaller than a full-width fit, so it reads as a caption.
+    if (w > 0 && longest > 0) c.style.fontSize = Math.max(10, Math.min(14, 13 * w / longest) * 0.8).toFixed(2) + "px";
   }
   window.addEventListener("resize", fitCredit);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitCredit);
