@@ -179,6 +179,19 @@ dialog h2 { font-family: var(--display); font-weight: 400; font-size: 26px; marg
 }
 @keyframes settle { from { opacity: .0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
 
+/* Putting your own list in order */
+.order { flex: none; width: 44px; display: flex; flex-direction: column; align-items: center; margin: -6px 0 -6px -8px; }
+.order button { width: 44px; height: 36px; border: 0; background: none; color: var(--muted); border-radius: 10px; display: grid; place-items: center; padding: 0; }
+.order button:hover:not(:disabled) { color: var(--ink); background: var(--pine-soft); }
+.order button:disabled { opacity: .22; cursor: default; }
+.order svg { width: 20px; height: 20px; }
+.order .grip { height: 34px; cursor: grab; touch-action: none; color: var(--ink); }
+.order .grip:active { cursor: grabbing; }
+.gifts.sorting .gift { transition: transform .16s ease; }
+.gifts.sorting .gift.dragging { transition: none; position: relative; z-index: 5; background: var(--card); border-radius: 16px; border-top-color: transparent; box-shadow: 0 12px 32px rgba(29,58,50,.24); }
+body.no-select { user-select: none; -webkit-user-select: none; }
+.order-hint { color: var(--muted); font-size: 15px; margin: 10px 0 0; }
+
 /* Help */
 .help-btn { border: 1.5px solid var(--line); background: var(--card); border-radius: 999px; padding: 9px 15px; font-weight: 700; font-size: 15px; }
 .help-btn:hover { border-color: var(--ink); }
@@ -334,7 +347,7 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
       fNote: "Note (optional)", cancel: "Cancel", save: "Save idea",
       fPrice: "Price or price range (optional)", hPrice: "An estimate is fine. For a range, write it like 15-25.", errPrice: "Write the price as a number, like 25 or 15-25.",
       top: "★ Top wish", topAdd: "☆ Make top wish", topRemove: "Remove from top wishes", topMax: "You can pick up to 5 top wishes. Remove one first.", topCount: function (n) { return "Top wishes: " + n + " of 5"; }, tTop: "Added to your top wishes. The family sees it first.", tTopOff: "Removed from your top wishes.",
-      about: "About", sortBy: "Sort", sAdded: "Order added", sAz: "A to Z", sLow: "Price: low to high", sHigh: "Price: high to low",
+      about: "About", sortBy: "Sort", sAdded: "Their order", sMine: "My order", orderHint: "To put your list in order, drag the ≡ handle or tap the arrows.", orderOff: "To rearrange your list, set Sort to \"My order.\"", grip: "Drag to move", up: "Move up", down: "Move down", tMoved: "Order saved.", sAz: "A to Z", sLow: "Price: low to high", sHigh: "Price: high to low",
       secretNote: function (n) { return n + " won't see this idea. Everyone else will."; },
       errTitle: "Write what the gift is.", errUrl: "That link doesn't look right. It should start with https://",
       tBought: function (n) { return "Marked as bought. " + n + " won't see this."; },
@@ -379,7 +392,7 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
       fNote: "Nota (opcional)", cancel: "Cancelar", save: "Guardar idea",
       fPrice: "Precio o rango de precio (opcional)", hPrice: "Un aproximado está bien. Para un rango, escríbelo así: 15-25.", errPrice: "Escribe el precio con números, como 25 o 15-25.",
       top: "★ Favorito", topAdd: "☆ Marcar como favorito", topRemove: "Quitar de favoritos", topMax: "Puedes elegir hasta 5 favoritos. Quita uno primero.", topCount: function (n) { return "Favoritos: " + n + " de 5"; }, tTop: "Agregado a tus favoritos. La familia lo ve primero.", tTopOff: "Quitado de tus favoritos.",
-      about: "Aprox.", sortBy: "Ordenar", sAdded: "Orden original", sAz: "De la A a la Z", sLow: "Precio: de menor a mayor", sHigh: "Precio: de mayor a menor",
+      about: "Aprox.", sortBy: "Ordenar", sAdded: "Su orden", sMine: "Mi orden", orderHint: "Para acomodar tu lista, arrastra el ícono ≡ o toca las flechas.", orderOff: "Para acomodar tu lista, elige \"Mi orden\" en Ordenar.", grip: "Arrastra para mover", up: "Subir", down: "Bajar", tMoved: "Orden guardado.", sAz: "De la A a la Z", sLow: "Precio: de menor a mayor", sHigh: "Precio: de mayor a menor",
       secretNote: function (n) { return n + " no va a ver esta idea. Los demás sí."; },
       errTitle: "Escribe qué es el regalo.", errUrl: "Ese link no se ve bien. Debe empezar con https://",
       tBought: function (n) { return "Marcado como comprado. " + n + " no lo va a ver."; },
@@ -398,7 +411,7 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
     lang: (navigator.language || "en").toLowerCase().indexOf("es") === 0 ? "es" : "en",
     token: null, me: null, people: [], gifts: [],
     tab: "shop", filter: "all", onlyNeeded: false, sort: "added",
-    confirmDelete: null, editing: null, loading: false, busy: false, loadError: false, seenHelp: false
+    confirmDelete: null, editing: null, loading: false, busy: false, loadError: false, seenHelp: false, dragging: false
   };
   var snapshot = "";
 
@@ -473,7 +486,7 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
       state.loading = false; state.loadError = false;
       if (res && res.error === "session") { signedOut(); render(); return; }
       absorb(res);
-      var open = $("dlg").open || state.confirmDelete;
+      var open = $("dlg").open || state.confirmDelete || state.dragging;
       if (!quiet || (snapshot !== before && !open)) render();
       if (!quiet) greet();
     }).catch(function () {
@@ -519,6 +532,7 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
         return dir * (state.sort === "low" ? pa.lo - pb.lo : pa.hi - pb.hi);
       });
     }
+    if (state.sort === "added") return out;            // the order the person chose
     var tops = out.filter(function (g) { return g.top; }), rest = out.filter(function (g) { return !g.top; });
     return tops.concat(rest);
   }
@@ -526,6 +540,7 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
   function sortHtml(left) {
     var opts = [["added", "sAdded"], ["az", "sAz"], ["low", "sLow"], ["high", "sHigh"]];
     var h = '<div class="bar second' + (left ? " split" : "") + '">' + (left ? "<span>" + esc(left) + "</span>" : "") + '<label class="sort" for="sort-by">' + esc(t("sortBy")) + ' <select id="sort-by" data-act="sort">';
+    if (state.tab === "mine") opts[0][1] = "sMine";
     opts.forEach(function (o) { h += '<option value="' + o[0] + '"' + (state.sort === o[0] ? " selected" : "") + ">" + esc(t(o[1])) + "</option>"; });
     return h + "</select></label></div>";
   }
@@ -534,6 +549,9 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
     var el = $("toast"); el.textContent = msg; el.classList.add("show");
     clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.classList.remove("show"); }, 3200);
   }
+  var ARROW_UP = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5-5 5 5"/></svg>';
+  var ARROW_DOWN = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg>';
+  var GRIP = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 6h12M4 10h12M4 14h12"/></svg>';
   var CHECK = '<svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>';
 
   /* ---------- Rendering ---------- */
@@ -659,17 +677,104 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
     var list = sorted(giftsFor(state.me));
     var h = '<p class="callout">' + esc(t("mineNote")) + "</p>";
     h += '<button type="button" class="primary add-mine" data-act="add" data-for="' + esc(state.me) + '">' + esc(t("addMine")) + "</button>" + sortHtml(t("topCount")(list.filter(function (g) { return g.top; }).length));
+    var movable = state.sort === "added" && list.length > 1;
+    if (list.length > 1) h += '<p class="order-hint">' + esc(t(movable ? "orderHint" : "orderOff")) + "</p>";
     h += '<section class="person"><div class="person-head" style="background:' + colorOf(me) + '">' + dot(me) + "<h2>" + esc(nameOf(me)) + '</h2><span class="count">' + esc(t("ideas")(list.length)) + "</span></div>";
-    h += '<ul class="gifts">';
+    h += '<ul class="gifts" id="my-gifts">';
     if (!list.length) h += '<li class="empty">' + esc(t("emptyMine")) + "</li>";
-    list.forEach(function (g) {
+    list.forEach(function (g, i) {
       var note = gn(g);
-      h += '<li class="gift"><span class="bullet" style="background:' + colorOf(me) + '"></span><div class="body"><p class="title">' + esc(gt(g)) + "</p>" +
+      var lead = movable
+        ? '<span class="order"><button type="button" data-act="move" data-dir="-1" data-id="' + esc(g.id) + '" aria-label="' + esc(t("up")) + '"' + (i === 0 ? " disabled" : "") + ">" + ARROW_UP + '</button><button type="button" class="grip" data-grip="' + esc(g.id) + '" aria-label="' + esc(t("grip")) + '">' + GRIP + '</button><button type="button" data-act="move" data-dir="1" data-id="' + esc(g.id) + '" aria-label="' + esc(t("down")) + '"' + (i === list.length - 1 ? " disabled" : "") + ">" + ARROW_DOWN + "</button></span>"
+        : '<span class="bullet" style="background:' + colorOf(me) + '"></span>';
+      h += '<li class="gift" data-gift="' + esc(g.id) + '">' + lead + '<div class="body"><p class="title">' + esc(gt(g)) + "</p>" +
         (note ? '<p class="note">' + esc(note) + "</p>" : "") + '<div class="meta">' + topPill(g) + priceHtml(g) + linkHtml(g) + '<button type="button" class="text-btn" data-act="top" data-id="' + esc(g.id) + '">' + esc(g.top ? t("topRemove") : t("topAdd")) + "</button>" + ownerTools(g) + "</div></div></li>";
     });
     h += "</ul></section>";
     return h;
   }
+
+  /* ---------- Putting your own list in order ---------- */
+  // Saves a new order for the signed-in person's list. The screen updates at once; the database confirms after.
+  function saveOrder(ids) {
+    var mine = {}, i = 0;
+    state.gifts.forEach(function (g) { if (g.for === state.me) mine[g.id] = g; });
+    state.gifts = state.gifts.map(function (g) { return g.for === state.me ? mine[ids[i++]] : g; });
+    render();
+    change("reorder_gifts", { p_ids: ids }, t("tMoved"));
+  }
+  function myIds() { return giftsFor(state.me).map(function (g) { return g.id; }); }
+  function moveBy(id, dir) {
+    var ids = myIds(), a = ids.indexOf(id), b = a + dir;
+    if (a < 0 || b < 0 || b >= ids.length || state.busy) return;
+    ids.splice(b, 0, ids.splice(a, 1)[0]);
+    saveOrder(ids);
+    var again = document.querySelector('[data-act="move"][data-dir="' + dir + '"][data-id="' + id + '"]');
+    if (again && !again.disabled) again.focus();
+  }
+  var drag = null;
+  document.addEventListener("pointerdown", function (e) {
+    var grip = e.target.closest && e.target.closest("[data-grip]");
+    if (!grip || state.busy || (e.button != null && e.button > 0)) return;
+    var ul = $("my-gifts"), li = grip.closest(".gift");
+    if (!ul || !li) return;
+    e.preventDefault();
+    var items = [].slice.call(ul.querySelectorAll(".gift[data-gift]"));
+    drag = {
+      id: grip.getAttribute("data-grip"), li: li, ul: ul, items: items, from: items.indexOf(li), to: items.indexOf(li),
+      startY: e.pageY, pointer: e.pointerId, lastClientY: e.clientY,
+      tops: items.map(function (el) { return el.getBoundingClientRect().top + window.scrollY; }),
+      heights: items.map(function (el) { return el.offsetHeight; })
+    };
+    state.dragging = true;
+    ul.classList.add("sorting"); li.classList.add("dragging"); document.body.classList.add("no-select");
+    try { grip.setPointerCapture(e.pointerId); } catch (x) {}
+    drag.timer = setInterval(function () {            // keep scrolling while the finger rests near an edge
+      if (!drag) return;
+      var y = drag.lastClientY, step = y < 90 ? -14 : (y > window.innerHeight - 130 ? 14 : 0);
+      if (step) { window.scrollBy(0, step); place(y + window.scrollY); }
+    }, 16);
+  });
+  function place(pageY) {
+    var d = drag, dy = pageY - d.startY, h = d.heights[d.from];
+    var center = d.tops[d.from] + h / 2 + dy, to = 0;
+    d.items.forEach(function (el, j) { if (j !== d.from && d.tops[j] + d.heights[j] / 2 < center) to += 1; });
+    d.to = to;
+    d.li.style.transform = "translateY(" + dy + "px)";
+    d.items.forEach(function (el, j) {
+      if (j === d.from) return;
+      var shift = 0;
+      if (d.from < j && j <= to) shift = -h; else if (to <= j && j < d.from) shift = h;
+      el.style.transform = shift ? "translateY(" + shift + "px)" : "";
+    });
+  }
+  document.addEventListener("pointermove", function (e) {
+    if (!drag || e.pointerId !== drag.pointer) return;
+    e.preventDefault();
+    drag.lastClientY = e.clientY;
+    place(e.pageY);
+  }, { passive: false });
+  function endDrag(e, cancelled) {
+    if (!drag || (e && e.pointerId !== drag.pointer)) return;
+    var d = drag; drag = null; state.dragging = false;
+    clearInterval(d.timer);
+    d.ul.classList.remove("sorting"); d.li.classList.remove("dragging"); document.body.classList.remove("no-select");
+    d.items.forEach(function (el) { el.style.transform = ""; });
+    if (cancelled || d.to === d.from) return;
+    var ids = d.items.map(function (el) { return el.getAttribute("data-gift"); });
+    ids.splice(d.to, 0, ids.splice(d.from, 1)[0]);
+    saveOrder(ids);
+  }
+  document.addEventListener("pointerup", function (e) { endDrag(e, false); });
+  document.addEventListener("pointercancel", function (e) { endDrag(e, true); });
+  // Keyboard: with the handle focused, the up and down arrow keys move the idea.
+  document.addEventListener("keydown", function (e) {
+    var grip = e.target && e.target.getAttribute && e.target.getAttribute("data-grip");
+    if (!grip || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+    e.preventDefault();
+    moveBy(grip, e.key === "ArrowUp" ? -1 : 1);
+    var g = document.querySelector('[data-grip="' + grip + '"]'); if (g) g.focus();
+  });
 
   /* ---------- "How it works" ---------- */
   function fillHelp() {
@@ -764,6 +869,7 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
     else if (act === "del") { state.confirmDelete = id; render(); }
     else if (act === "del-no") { state.confirmDelete = null; render(); }
     else if (act === "del-yes") { state.confirmDelete = null; change("delete_gift", { p_id: id }, t("tDeleted")); }
+    else if (act === "move") { moveBy(id, parseInt(el.getAttribute("data-dir"), 10)); }
     else if (act === "top") { var w = gift(id); if (w) change("set_top", { p_id: id, p_top: !w.top }, w.top ? t("tTopOff") : t("tTop")); }
     else if (act === "undo") { var u = gift(id); if (u) setBought(u, false); }
     else if (act === "close") { closeDialog(); }
