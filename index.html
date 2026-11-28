@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6faf8">
 <title>Holidays 2026 Family Gifts</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -59,7 +60,7 @@ button { cursor: pointer; }
 /* Header */
 .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 4px; }
 .lang { display: inline-flex; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
-.lang button { border: 0; background: transparent; padding: 6px 14px; border-radius: 999px; font-weight: 600; font-size: 14px; color: var(--muted); }
+.lang button { border: 0; background: transparent; padding: 10px 16px; border-radius: 999px; font-weight: 600; font-size: 14px; color: var(--muted); }
 .lang button[aria-pressed="true"] { background: var(--ink); color: #fff; }
 .me { display: inline-flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 4px 14px 4px 4px; font-weight: 600; font-size: 15px; }
 .me small { font-weight: 500; color: var(--muted); }
@@ -74,7 +75,7 @@ h1 em { font-style: normal; color: var(--cranberry); }
 .welcome p { margin: 0 0 16px; color: var(--muted); }
 .field { display: grid; gap: 6px; margin-bottom: 16px; }
 .field label { font-weight: 600; font-size: 15px; }
-.field input, .field select { width: 100%; border: 1.5px solid var(--line); background: var(--snow); border-radius: 14px; padding: 13px 14px; }
+.field input, .field select { font-size: 16px; width: 100%; border: 1.5px solid var(--line); background: var(--snow); border-radius: 14px; padding: 13px 14px; }
 .field input:focus, .field select:focus { border-color: var(--ink); outline: none; }
 .field .help { font-size: 14px; color: var(--muted); }
 .names { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
@@ -90,7 +91,7 @@ h1 em { font-style: normal; color: var(--cranberry); }
 
 /* Filters */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 6px; }
-.chip { border: 1.5px solid transparent; border-radius: 999px; padding: 5px 14px 5px 5px; font-weight: 600; font-size: 15px; display: inline-flex; align-items: center; gap: 8px; background: var(--card); border-color: var(--line); }
+.chip { border: 1.5px solid transparent; border-radius: 999px; padding: 8px 14px 8px 8px; font-weight: 600; font-size: 15px; display: inline-flex; align-items: center; gap: 8px; background: var(--card); border-color: var(--line); }
 .chip.all { padding-left: 14px; }
 .chip .dot { width: 26px; height: 26px; font-size: 13px; }
 .chip[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
@@ -117,7 +118,7 @@ h1 em { font-style: normal; color: var(--cranberry); }
 .gift .note { margin: 3px 0 0; color: var(--muted); font-size: 15px; overflow-wrap: anywhere; }
 .gift .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 9px; }
 .gift.is-bought .title { text-decoration: line-through; text-decoration-color: var(--muted); color: var(--muted); }
-.check { position: relative; flex: none; width: 34px; height: 34px; margin-top: 1px; cursor: pointer; }
+.check { position: relative; flex: none; width: 40px; height: 40px; margin-top: 1px; cursor: pointer; }
 .check input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
 .check .box { pointer-events: none; position: absolute; inset: 0; border: 2px solid var(--muted); border-radius: 11px; background: var(--card); display: grid; place-items: center; transition: background .12s, border-color .12s; }
 .check .box svg { width: 18px; height: 18px; opacity: 0; }
@@ -127,7 +128,7 @@ h1 em { font-style: normal; color: var(--cranberry); }
 .check input:disabled + .box { background: var(--muted); border-color: var(--muted); }
 .check input:focus-visible + .box { outline: 3px solid var(--cranberry); outline-offset: 2px; }
 .bullet { flex: none; width: 12px; height: 12px; border-radius: 50%; margin: 7px 11px 0; }
-.link { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; font-weight: 600; font-size: 14px; color: var(--ink); background: var(--pine-soft); border-radius: 999px; padding: 5px 12px; }
+.link { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; font-weight: 600; font-size: 15px; color: var(--ink); background: var(--pine-soft); border-radius: 999px; padding: 9px 14px; }
 .link:hover { background: var(--mint); }
 .pill { font-size: 13px; font-weight: 700; border-radius: 999px; padding: 4px 10px; }
 .pill.bought { background: var(--ink); color: #fff; }
@@ -136,10 +137,10 @@ h1 em { font-style: normal; color: var(--cranberry); }
 .pill.top { background: var(--cranberry); color: #fff; }
 .pill.price { background: var(--sky); font-variant-numeric: tabular-nums; }
 .sort { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--ink); }
-.sort select { border: 1.5px solid var(--line); background: var(--card); border-radius: 999px; padding: 7px 12px; font-weight: 600; font-size: 15px; }
+.sort select { border: 1.5px solid var(--line); background: var(--card); border-radius: 999px; padding: 9px 12px; font-weight: 600; font-size: 16px; max-width: 100%; }
 .bar.second { margin-top: 10px; justify-content: flex-end; }
 .bar.second.split { justify-content: space-between; }
-.text-btn { border: 0; background: none; padding: 4px 2px; font-size: 14px; font-weight: 600; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.text-btn { border: 0; background: none; padding: 10px 6px; margin: -6px 0; font-size: 15px; font-weight: 600; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
 .text-btn:hover { color: var(--ink); }
 .text-btn.danger { color: var(--cranberry-deep); }
 .empty { padding: 20px 16px; color: var(--muted); }
@@ -153,7 +154,7 @@ h1 em { font-style: normal; color: var(--cranberry); }
 .fab:hover { background: var(--cranberry-deep); }
 
 /* Dialog */
-dialog { border: 0; border-radius: 26px; padding: 0; width: min(520px, calc(100vw - 28px)); color: var(--ink); background: var(--card); }
+dialog { border: 0; border-radius: 26px; padding: 0; max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow-y: auto; -webkit-overflow-scrolling: touch; width: min(520px, calc(100vw - 28px)); color: var(--ink); background: var(--card); }
 dialog::backdrop { background: rgba(29,58,50,.45); }
 dialog form { padding: 24px 22px 20px; }
 dialog h2 { font-family: var(--display); font-weight: 400; font-size: 26px; margin: 0 0 16px; }
