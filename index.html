@@ -72,7 +72,7 @@ h1 { font-family: var(--display); font-weight: 400; font-size: clamp(34px, 8vw, 
 h1 em { font-style: normal; color: var(--cranberry); }
 /* The credit is a small caption locked to the width of the title above it. */
 .brand-text { display: inline-grid; }
-.credit { width: 0; min-width: 100%; font-size: 13px; font-weight: 700; letter-spacing: .01em; line-height: 1.4; color: var(--cranberry-deep); margin: 6px 0 0; padding-top: 7px; border-top: 2px solid var(--rose); }
+.credit { width: 0; min-width: 100%; font-size: 13px; font-weight: 700; letter-spacing: .01em; line-height: 1.4; color: var(--cranberry-deep); margin: 6px 0 0; padding-top: 6px; border-top: 2px solid var(--rose); white-space: nowrap; }
 .credit span { display: block; width: max-content; }
 .lede { color: var(--muted); margin: 0 0 22px; max-width: 46ch; }
 
@@ -324,7 +324,7 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
 
   var STR = {
     en: {
-      title: "Holidays <em>2026</em>", credit: ["Inspired by Gillian and Daisy's", "WhatsApp thread"],
+      title: "Holidays <em>2026</em>", credit: ["Inspired by Gillian and Daisy's WhatsApp thread"],
       ledeOut: "One place for the family's gift ideas. Sign in with your personal code.",
       ledeIn: "See what everyone wants, check off what you buy, and add your own ideas.",
       welcome: "Sign in", welcomeSub: "You should receive a text message with your code to join.", open: "Open my lists",
@@ -369,7 +369,7 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
       ]
     },
     es: {
-      title: "Navidad <em>2026</em>", credit: ["Inspirado en el grupo de", "WhatsApp de Gillian y Daisy"],
+      title: "Navidad <em>2026</em>", credit: ["Inspirado en el grupo de WhatsApp de Gillian y Daisy"],
       ledeOut: "Un solo lugar para las ideas de regalo de la familia. Entra con tu código personal.",
       ledeIn: "Mira lo que quiere cada quien, marca lo que compres y agrega tus propias ideas.",
       welcome: "Entrar", welcomeSub: "Te debe llegar un mensaje de texto con tu código para entrar.", open: "Abrir mis listas",
@@ -564,15 +564,15 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
   var GRIP = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 6h12M4 10h12M4 14h12"/></svg>';
   var CHECK = '<svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>';
 
-  // Sizes the credit in proportion to the title above it.
+  // Sizes the one-line credit so it ends exactly where the title ends.
   function fitCredit() {
     var c = $("credit"), title = $("title");
     if (!c || !title) return;
     c.style.fontSize = "13px";
     var w = title.getBoundingClientRect().width, longest = 0;
     [].forEach.call(c.children, function (line) { longest = Math.max(longest, line.getBoundingClientRect().width); });
-    // 0.8 keeps it a fifth smaller than a full-width fit, so it reads as a caption.
-    if (w > 0 && longest > 0) c.style.fontSize = Math.max(10, Math.min(14, 13 * w / longest) * 0.8).toFixed(2) + "px";
+    // One line, sized so it ends exactly where the title ends.
+    if (w > 0 && longest > 0) c.style.fontSize = Math.max(6, Math.min(14, 13 * w / longest) - 0.05).toFixed(2) + "px";
   }
   window.addEventListener("resize", fitCredit);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitCredit);
