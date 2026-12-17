@@ -139,7 +139,10 @@ h1 em { font-style: normal; color: var(--cranberry); }
 .link:hover { background: var(--mint); }
 .pill { font-size: 13px; font-weight: 700; border-radius: 999px; padding: 4px 10px; }
 .pill.bought { background: var(--ink); color: #fff; }
-.pill.mine { background: var(--mint); }
+.pill.mine { background: var(--ink); color: #fff; }
+.chip.mybuys { padding-left: 14px; }
+.chip.mybuys[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.gift.is-mine-buy { background: linear-gradient(90deg, rgba(201,237,218,.7), rgba(201,237,218,0) 75%); }
 .pill.secret { background: var(--butter); }
 .pill.top { background: var(--cranberry); color: #fff; }
 .gift.is-top { background: linear-gradient(90deg, rgba(255,231,168,.55), rgba(255,231,168,0) 70%); }
@@ -361,7 +364,10 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
       left: function (a, b) { return a + " of " + b + " still needed"; },
       ideas: function (n) { return n === 1 ? "1 idea" : n + " ideas"; },
       leftShort: function (n) { return n + " left"; },
-      view: "View item", bought: "Already bought", boughtByMe: "You bought this", undo: "Undo",
+      view: "View item", bought: "Already bought", boughtByMe: "✓ You bought this", undo: "Undo",
+      chipBought: function (n) { return "What I bought (" + n + ")"; },
+      boughtSummary: function (n, p) { return "You bought " + n + (n === 1 ? " gift" : " gifts") + " for " + p + (p === 1 ? " person" : " people"); },
+      emptyMyBuys: "You haven't marked anything as bought yet. When you do, it will show up here.",
       secret: "Surprise idea", secretMine: "Surprise idea from you",
       edit: "Edit", del: "Delete", delAsk: "Delete this idea?", yes: "Yes, delete", no: "Keep it",
       markLabel: function (t) { return "Mark as bought: " + t; },
@@ -407,7 +413,10 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
       left: function (a, b) { return "Faltan " + a + " de " + b; },
       ideas: function (n) { return n === 1 ? "1 idea" : n + " ideas"; },
       leftShort: function (n) { return n === 1 ? "falta 1" : "faltan " + n; },
-      view: "Ver producto", bought: "Ya lo compraron", boughtByMe: "Tú lo compraste", undo: "Deshacer",
+      view: "Ver producto", bought: "Ya lo compraron", boughtByMe: "✓ Tú lo compraste", undo: "Deshacer",
+      chipBought: function (n) { return "Lo que compré (" + n + ")"; },
+      boughtSummary: function (n, p) { return "Compraste " + n + (n === 1 ? " regalo" : " regalos") + " para " + p + (p === 1 ? " persona" : " personas"); },
+      emptyMyBuys: "Todavía no has marcado nada como comprado. Cuando lo hagas, va a aparecer aquí.",
       secret: "Idea sorpresa", secretMine: "Idea sorpresa tuya",
       edit: "Editar", del: "Borrar", delAsk: "¿Borrar esta idea?", yes: "Sí, borrar", no: "No, dejarla",
       markLabel: function (t) { return "Marcar como comprado: " + t; },
@@ -658,13 +667,16 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
 
   function shopHtml() {
     var others = state.people.filter(function (p) { return p.id !== state.me; });
-    if (state.filter !== "all" && (state.filter === state.me || !person(state.filter))) state.filter = "all";
+    if (state.filter !== "all" && state.filter !== "mybuys" && (state.filter === state.me || !person(state.filter))) state.filter = "all";
+    var myBuys = state.gifts.filter(function (g) { return g.boughtByMe; });
     var h = '<div class="chips" role="group">';
     h += '<button type="button" class="chip all" data-act="filter" data-id="all" aria-pressed="' + (state.filter === "all") + '">' + esc(t("everyone")) + "</button>";
+    h += '<button type="button" class="chip mybuys" data-act="filter" data-id="mybuys" aria-pressed="' + (state.filter === "mybuys") + '">' + esc(t("chipBought")(myBuys.length)) + "</button>";
     others.forEach(function (p) {
       h += '<button type="button" class="chip" data-act="filter" data-id="' + esc(p.id) + '" aria-pressed="' + (state.filter === p.id) + '">' + dot(p) + esc(nameOf(p)) + "</button>";
     });
     h += "</div>";
+    if (state.filter === "mybuys") return h + myBuysHtml(others, myBuys);
     var shown = others.filter(function (p) { return state.filter === "all" || state.filter === p.id; });
     var total = 0, open = 0;
     shown.forEach(function (p) { giftsFor(p.id).forEach(function (g) { total += 1; if (!g.bought) open += 1; }); });
@@ -691,6 +703,21 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
     return h;
   }
 
+  // Everything the signed-in person has marked as bought, grouped by who it is for.
+  function myBuysHtml(others, myBuys) {
+    var people = others.filter(function (p) { return myBuys.some(function (g) { return g.for === p.id; }); });
+    if (!myBuys.length) return '<p class="callout">' + esc(t("emptyMyBuys")) + "</p>";
+    var h = '<div class="bar"><span>' + esc(t("boughtSummary")(myBuys.length, people.length)) + "</span></div>";
+    people.forEach(function (p) {
+      var list = sorted(myBuys.filter(function (g) { return g.for === p.id; }));
+      h += '<section class="person"><div class="person-head" style="background:' + colorOf(p) + '">' + dot(p) + "<h2>" + esc(nameOf(p)) + '</h2><span class="count">' + esc(t("ideas")(list.length).replace(/idea/, state.lang === "es" ? "regalo" : "gift")) + "</span></div>";
+      h += '<ul class="gifts">';
+      list.forEach(function (g) { h += shopRow(g); });
+      h += "</ul></section>";
+    });
+    return h;
+  }
+
   function linkHtml(g) {
     var u = safeUrl(g.url);
     return u ? '<a class="link" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(t("view")) + " ↗</a>" : "";
@@ -707,7 +734,7 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
     var title = gt(g), note = gn(g);
     var mineBuy = g.bought && g.boughtByMe;
     var locked = g.bought && !mineBuy;
-    var h = '<li class="gift' + (g.bought ? " is-bought" : "") + (g.top ? " is-top" : "") + '">';
+    var h = '<li class="gift' + (g.bought ? " is-bought" : "") + (g.top ? " is-top" : "") + (mineBuy ? " is-mine-buy" : "") + '">';
     h += '<label class="check" for="chk-' + esc(g.id) + '"><input type="checkbox" id="chk-' + esc(g.id) + '" data-act="toggle" data-id="' + esc(g.id) + '" aria-label="' + esc(t("markLabel")(title)) + '"' + (g.bought ? " checked" : "") + (locked ? " disabled" : "") + '><span class="box">' + CHECK + '</span><span class="cap">' + esc(t("cap")) + "</span></label>";
     h += '<div class="body"><p class="title">' + star(g) + esc(title) + "</p>";
     if (note) h += '<p class="note">' + esc(note) + "</p>";
@@ -873,7 +900,7 @@ footer { margin-top: 34px; color: var(--muted); font-size: 14px; display: flex; 
       o.value = p.id; o.textContent = p.id === state.me ? t("fMe")(nameOf(p)) : nameOf(p);
       sel.appendChild(o);
     });
-    sel.value = g ? g.for : (presetFor || (state.tab === "shop" && state.filter !== "all" ? state.filter : state.me));
+    sel.value = g ? g.for : (presetFor || (state.tab === "shop" && person(state.filter) ? state.filter : state.me));
     sel.disabled = !!g;
     $("f-title").value = g ? gt(g) : "";
     $("f-url").value = g ? g.url : "";
